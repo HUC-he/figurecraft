@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-10",
+  "stem": "showcase",
+  "canvas_mm": [
+    183.0,
+    150.0
+  ],
+  "reading_width_mm": 183,
+  "min_font_pt": 5.8,
+  "effective_min_font_pt": 5.8,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/showcase.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/showcase_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/showcase.svg"
+  ],
+  "metadata": {
+    "data": "synthetic, seed 20261210"
+  }
+}

@@ -1,0 +1,13 @@
+FigureCraft
+Copyright 2026 HUC-he
+
+Design concepts were informed by:
+
+- academic-figure-skill (https://github.com/TingxiYu/academic-figure-skill),
+  Apache-2.0: the five-point figure contract and the statistical-risk review
+  inspired references/figure-contract.md.
+- Nature Plot Studio (https://github.com/mumdark/nature-plot-studio):
+  journal-width layout, typography and export discipline inspired the workflow.
+  No source code from that project is included.
+
+The plotting engine, collision audit and showcase are original code.
