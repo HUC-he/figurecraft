@@ -19,7 +19,11 @@ stops "one more panel" from diluting the evidence.
 5. **Review risk.** The one thing a referee will challenge: sample size,
    missing baseline, post-hoc threshold, proxy validity, or protocol mismatch.
 
-## Computational-paper risk checklist
+## Optional field checklist: computational papers
+
+The five-point contract above applies to any SCI field. The checklist below is
+an optional example for computational work; keep the general contract even when
+these specific items do not apply.
 
 **Estimand.** A finite-population time-block mean is not an ensemble average,
 a free energy, or a guarantee for arbitrary observables. Write the estimand in

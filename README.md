@@ -1,8 +1,8 @@
 # FigureCraft（图匠）
 
-Submission-ready quantitative figures for computational chemistry, physics, and
-materials papers. FigureCraft builds every figure at its final print width and
-refuses to export one whose labels touch the data.
+Submission-ready figures for SCI papers across experimental, computational and
+engineering fields. FigureCraft builds every figure at its final print width
+and refuses to export one whose labels touch the data.
 
 ![FigureCraft showcase](docs/showcase.png)
 

@@ -1,13 +1,13 @@
 ---
 name: figurecraft
 description: >-
-  Build submission-ready quantitative figures for computational chemistry,
-  physics, and materials papers. Use for 论文配图、科研绘图、作图、出图、重画正文图、
-  multi-panel data figures, and any figure where labels must not overlap data
-  marks, connector lines, or error bars. Combines a figure contract,
-  journal-width styling, collision-safe direct labelling, and a hard QA gate
-  before export. Do not use for pure schematics or graphical abstracts; route
-  those to the illustration/PPT workflow.
+  Build submission-ready figures for SCI papers in any field, experimental or
+  computational. Use for 论文配图、科研绘图、作图、出图、重画正文图、multi-panel
+  data figures, and any figure where labels must not overlap data marks,
+  connector lines, or error bars. Combines a figure contract, journal-width
+  styling, collision-safe direct labelling, and a hard QA gate before export.
+  Do not use for pure schematics or graphical abstracts; route those to the
+  illustration/PPT workflow.
 metadata:
   version: "1.0.0"
 ---
@@ -39,9 +39,9 @@ figure is new, the claim is contested, or the panel list is still unsettled.
 - Use every row the user supplied. Never downsample scatter points, drop
   systems, or choose a "representative" subset to make the plot easier.
 - Record source path, SHA-256, row count and system count in the QA metadata.
-- Keep the analysis unit explicit. In this project that is a finite-population
-  time-block mean; call counts are per block, and a five-block task multiplies
-  by five.
+- Keep the analysis unit explicit: a biological replicate, a time block, a
+  finite-population mean, or whatever the sampling actually produced. State the
+  unit in the caption and at first use in the text.
 - Error bars must name their quantity (SD, SEM, 95% CI). Do not draw a band,
   star or p-value that the analysis did not produce.
 
@@ -134,4 +134,4 @@ source data.
 ## References
 
 - [references/figure-contract.md](references/figure-contract.md) — five-point
-  contract, evidence-chain template and computational-paper risk checklist.
+  contract, evidence-chain template and an optional computational checklist.
