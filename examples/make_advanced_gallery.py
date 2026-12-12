@@ -8,17 +8,20 @@ layout and encoding choices, not scientific results.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import shutil
 import sys
+import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb
-from matplotlib.collections import LineCollection
+from matplotlib.collections import LineCollection, PatchCollection
 from matplotlib.lines import Line2D
-from matplotlib.patches import Circle, PathPatch, Rectangle, Wedge
+from matplotlib.patches import Circle, PathPatch, Polygon, Rectangle, Wedge
 from matplotlib.path import Path as MplPath
+from scipy.cluster.hierarchy import dendrogram, linkage
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -1002,6 +1005,466 @@ def draw_network() -> None:
     plt.close(fig)
 
 
+def draw_treemap() -> None:
+    fk.setup(base_size=7.0)
+    fig, axs = fk.figure("1.5", 100, 1, 1)
+    ax = axs[0, 0]
+    fig.subplots_adjust(left=0.04, right=0.84, bottom=0.18, top=0.80)
+    groups = [
+        {
+            "name": "Biological process",
+            "terms": [
+                ("Synaptic signaling", 146, 9.4),
+                ("Immune response", 124, 8.3),
+                ("Vesicle transport", 96, 6.8),
+                ("Cell adhesion", 78, 5.9),
+            ],
+        },
+        {
+            "name": "Cellular component",
+            "terms": [
+                ("Extracellular matrix", 88, 7.5),
+                ("Membrane organization", 72, 6.2),
+                ("Cytoskeleton", 54, 4.8),
+                ("Vesicle membrane", 41, 3.9),
+            ],
+        },
+        {
+            "name": "Molecular function",
+            "terms": [
+                ("Kinase activity", 63, 6.6),
+                ("Ion channel activity", 51, 5.4),
+                ("Receptor binding", 45, 4.7),
+                ("DNA repair", 32, 3.5),
+            ],
+        },
+    ]
+    cmap = LinearSegmentedColormap.from_list(
+        "go_enrichment",
+        ["#F4E8C7", fk.PALETTES["Forest Gold"][4], fk.PALETTES["Plum Mint"][2], "#53264F"],
+    )
+    norm = Normalize(3.0, 10.0)
+    group_totals = [sum(v for _, v, _ in group["terms"]) for group in groups]
+    gap = 0.008
+    x = 0.0
+    total_gap = gap * (len(groups) - 1)
+    for group, group_total in zip(groups, group_totals):
+        width = (1 - total_gap) * group_total / sum(group_totals)
+        header = 0.075
+        tile_gap = 0.004 * (len(group["terms"]) - 1)
+        available = 0.98 - header - tile_gap
+        ax.add_patch(
+            Rectangle(
+                (x, 0.01),
+                width,
+                0.98,
+                facecolor="white",
+                edgecolor="#D6D6D6",
+                linewidth=0.7,
+            )
+        )
+        ax.text(
+            x + width / 2,
+            0.958,
+            group["name"].replace(" ", "\n", 1),
+            ha="center",
+            va="center",
+            fontsize=6.4,
+            fontweight="bold",
+            color=fk.INK,
+            linespacing=1.05,
+        )
+        y = 0.035
+        term_total = sum(v for _, v, _ in group["terms"])
+        for term, value, score in group["terms"]:
+            height = available * value / term_total
+            ax.add_patch(
+                Rectangle(
+                    (x + 0.004, y),
+                    width - 0.008,
+                    height,
+                    facecolor=cmap(norm(score)),
+                    edgecolor="white",
+                    linewidth=1.1,
+                )
+            )
+            label = textwrap.fill(term, width=16)
+            text_color = "white" if score > 6.7 else fk.INK
+            ax.text(
+                x + width / 2,
+                y + height / 2,
+                f"{label}\nn={value} · −log q={score:.1f}",
+                ha="center",
+                va="center",
+                fontsize=6.2,
+                color=text_color,
+                linespacing=1.08,
+            )
+            y += height + 0.004
+        x += width + gap
+
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
+    sm.set_array([])
+    cbar = fig.colorbar(sm, ax=ax, fraction=0.045, pad=0.035)
+    cbar.set_label("−log10 FDR", fontsize=7.2)
+    cbar.ax.tick_params(labelsize=6.2, length=2)
+    cbar.outline.set_linewidth(0.5)
+    ax.set_title("GO enrichment treemap", pad=8, fontsize=8.8)
+    fig.text(
+        0.50,
+        0.045,
+        SYNTHETIC,
+        ha="center",
+        va="center",
+        fontsize=6.3,
+        color=fk.GRAY,
+    )
+    _save(
+        fig,
+        "treemap_go",
+        120,
+        "GO enrichment treemap",
+        "Grouped rectangles encode gene count; colour encodes enrichment significance.",
+    )
+    plt.close(fig)
+
+
+def draw_cluster_bubbles() -> None:
+    fk.setup(base_size=7.0)
+    fig = plt.figure(figsize=(120 * fk.MM, 112 * fk.MM))
+    gs = fig.add_gridspec(
+        2,
+        2,
+        width_ratios=[5.0, 0.28],
+        height_ratios=[0.75, 5.0],
+        left=0.14,
+        right=0.86,
+        bottom=0.16,
+        top=0.82,
+        wspace=0.03,
+        hspace=0.03,
+    )
+    ax_col = fig.add_subplot(gs[0, 0])
+    ax_mat = fig.add_subplot(gs[1, 0])
+
+    row_groups = np.repeat(np.arange(5), 2)
+    col_groups = np.repeat(np.arange(4), 3)
+    matrix = (
+        1.05 * np.cos(row_groups[:, None] * 0.82 - col_groups[None, :] * 0.70)
+        + 0.55 * np.sin(row_groups[:, None] * 1.31 + col_groups[None, :] * 0.43)
+        + RNG.normal(0, 0.42, (len(row_groups), len(col_groups)))
+    )
+    row_link = linkage(matrix, method="average", metric="euclidean")
+    col_link = linkage(matrix.T, method="average", metric="euclidean")
+    row_d = dendrogram(
+        row_link,
+        no_plot=True,
+        no_labels=True,
+    )
+    col_d = dendrogram(
+        col_link,
+        ax=ax_col,
+        orientation="top",
+        no_labels=True,
+        color_threshold=1.3,
+        above_threshold_color=fk.GRAY,
+    )
+    row_order = row_d["leaves"]
+    col_order = col_d["leaves"]
+    ordered = matrix[np.ix_(row_order, col_order)]
+
+    cmap = LinearSegmentedColormap.from_list(
+        "cluster_bubbles",
+        [fk.PALETTES["Plum Mint"][2], "#F7F4EC", fk.PALETTES["Ocean Coral"][1]],
+    )
+    norm = Normalize(-2.6, 2.6)
+    xg, yg = np.meshgrid(np.arange(ordered.shape[1]), np.arange(ordered.shape[0]))
+    sc = ax_mat.scatter(
+        xg.ravel(),
+        yg.ravel(),
+        s=10 + 128 * np.abs(ordered).ravel() / np.abs(ordered).max(),
+        c=ordered.ravel(),
+        cmap=cmap,
+        norm=norm,
+        edgecolor="white",
+        linewidth=0.45,
+        zorder=3,
+    )
+    for xx in range(ordered.shape[1]):
+        ax_mat.axvline(xx, color="#E5E5E5", lw=0.35, zorder=0)
+    for yy in range(ordered.shape[0]):
+        ax_mat.axhline(yy, color="#E5E5E5", lw=0.35, zorder=0)
+    ax_mat.set_xlim(-0.55, ordered.shape[1] - 0.45)
+    ax_mat.set_ylim(ordered.shape[0] - 0.45, -0.55)
+    ax_mat.set_xticks(range(ordered.shape[1]))
+    ax_mat.set_yticks(range(ordered.shape[0]))
+    ax_mat.set_xticklabels([f"C{i + 1}" for i in col_order], fontsize=6.3)
+    ax_mat.set_yticklabels([f"R{i + 1}" for i in row_order], fontsize=6.3)
+    ax_mat.tick_params(length=0)
+    for spine in ax_mat.spines.values():
+        spine.set_visible(False)
+    ax_col.set_axis_off()
+    fig.colorbar(sc, ax=ax_mat, fraction=0.055, pad=0.04).set_label(
+        "Clustered z-score",
+        fontsize=7.2,
+    )
+    fig.text(
+        0.50,
+        0.895,
+        "Hierarchically clustered bubble heatmap",
+        ha="center",
+        va="center",
+        fontsize=8.8,
+        color=fk.INK,
+    )
+    fig.text(
+        0.50,
+        0.865,
+        "Bubble area = |z| · fill = signed z-score · rows and columns follow linkage order",
+        ha="center",
+        va="center",
+        fontsize=6.3,
+        color=fk.GRAY,
+    )
+    fig.text(
+        0.50,
+        0.035,
+        SYNTHETIC,
+        ha="center",
+        va="center",
+        fontsize=6.3,
+        color=fk.GRAY,
+    )
+    _save(
+        fig,
+        "cluster_bubbles",
+        120,
+        "Hierarchically clustered bubble heatmap",
+        "Rows and columns are reordered by hierarchical clustering; bubble size and colour encode signed z-scores.",
+    )
+    plt.close(fig)
+
+
+def _geometry_polygons(geometry):
+    if geometry["type"] == "Polygon":
+        rings = [geometry["coordinates"]]
+    elif geometry["type"] == "MultiPolygon":
+        rings = geometry["coordinates"]
+    else:
+        return []
+    polygons = []
+    for poly in rings:
+        if not poly:
+            continue
+        outer = np.asarray(poly[0], dtype=float)
+        if len(outer) >= 3:
+            polygons.append(Polygon(outer, closed=True))
+    return polygons
+
+
+def draw_china_map() -> None:
+    fk.setup(base_size=7.0)
+    data_path = ROOT / "examples" / "data" / "china_provinces.geojson"
+    data = json.loads(data_path.read_text(encoding="utf-8"))
+    main_polys = []
+    main_scores = []
+    inset_polys = []
+    raw = []
+    for feature in data["features"]:
+        props = feature.get("properties", {})
+        polys = _geometry_polygons(feature.get("geometry", {}))
+        if str(props.get("adcode")) == "100000_JD":
+            inset_polys.extend(
+                Polygon(np.asarray(p.get_xy()), closed=True) for p in polys
+            )
+            continue
+        center = props.get("center")
+        if not center or not polys:
+            continue
+        lon, lat = center
+        value = (
+            0.52
+            + 0.22 * np.sin((lon - 96) / 8)
+            + 0.16 * np.cos((lat - 31) / 7)
+            + 0.08 * np.sin((lon + lat) / 13)
+        )
+        raw.append(float(value))
+        main_polys.extend(polys)
+        main_scores.extend([float(value)] * len(polys))
+    raw = np.asarray(raw)
+    vmin, vmax = np.percentile(raw, [3, 97])
+    cmap = LinearSegmentedColormap.from_list(
+        "china_response",
+        ["#F1E5C8", fk.PALETTES["Forest Gold"][3], fk.PALETTES["Forest Gold"][1], "#173B2A"],
+    )
+    norm = Normalize(vmin, vmax)
+
+    fig, axs = fk.figure("1.5", 104, 1, 1)
+    ax = axs[0, 0]
+    fig.subplots_adjust(left=0.02, right=0.88, bottom=0.16, top=0.84)
+    collection = PatchCollection(
+        main_polys,
+        cmap=cmap,
+        norm=norm,
+        edgecolor="white",
+        linewidth=0.30,
+    )
+    collection.set_array(np.asarray(main_scores))
+    ax.add_collection(collection)
+    ax.set_xlim(73, 136)
+    ax.set_ylim(17, 54)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_xticks([])
+    ax.set_yticks([])
+
+    inset = ax.inset_axes([0.745, 0.08, 0.235, 0.31])
+    inset_collection = PatchCollection(
+        inset_polys,
+        facecolor="#4A6572",
+        edgecolor="none",
+        linewidth=0,
+        alpha=0.90,
+    )
+    inset.add_collection(inset_collection)
+    inset_centers = np.asarray(
+        [poly.get_xy()[:-1].mean(axis=0) for poly in inset_polys if len(poly.get_xy()) > 1]
+    )
+    if len(inset_centers):
+        inset.scatter(
+            inset_centers[:, 0],
+            inset_centers[:, 1],
+            s=8,
+            color="#4A6572",
+            edgecolor="white",
+            linewidth=0.25,
+            zorder=3,
+        )
+    inset.set_xlim(108, 123)
+    inset.set_ylim(3, 25)
+    inset.set_aspect("equal")
+    inset.set_xticks([])
+    inset.set_yticks([])
+    inset.set_facecolor("#F8F8F8")
+    inset.text(
+        108.3,
+        24.1,
+        "SCS",
+        ha="left",
+        va="top",
+        fontsize=6.0,
+        color=fk.GRAY,
+    )
+    for spine in inset.spines.values():
+        spine.set_visible(True)
+        spine.set_linewidth(0.45)
+        spine.set_color("#A8A8A8")
+
+    cbar = fig.colorbar(collection, ax=ax, fraction=0.055, pad=0.035)
+    cbar.set_label("Response index (a.u.)", fontsize=7.2)
+    cbar.ax.tick_params(labelsize=6.3, length=2)
+    cbar.outline.set_linewidth(0.5)
+    ax.set_title("Province-level response map", pad=8, fontsize=8.8)
+    fig.text(
+        0.50,
+        0.052,
+        SYNTHETIC
+        + "\nBoundary geometry: DataV administrative boundary; use a venue-approved map for submission.",
+        ha="center",
+        va="center",
+        fontsize=5.9,
+        color=fk.GRAY,
+        linespacing=1.1,
+    )
+    _save(
+        fig,
+        "china_map",
+        120,
+        "China province heatmap",
+        "Synthetic province-level response values; DataV administrative geometry with a South China Sea inset.",
+    )
+    plt.close(fig)
+
+
+def draw_radial_bars() -> None:
+    fk.setup(base_size=7.0)
+    fig = plt.figure(figsize=(120 * fk.MM, 112 * fk.MM))
+    ax = fig.add_subplot(111, projection="polar")
+    fig.subplots_adjust(left=0.06, right=0.94, bottom=0.14, top=0.80)
+    labels = [f"G{i:02d}" for i in range(1, 13)]
+    base = np.array([52, 68, 61, 86, 74, 91, 64, 78, 57, 83, 71, 94], dtype=float)
+    group = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])
+    colors = [fk.PALETTES["Ocean Coral"][1], fk.PALETTES["Plum Mint"][2]]
+    theta = np.deg2rad(np.arange(len(labels)) * 360 / len(labels))
+    width = np.deg2rad(360 / len(labels) * 0.72)
+    bars = ax.bar(
+        theta,
+        base,
+        width=width,
+        bottom=0,
+        color=[colors[g] for g in group],
+        edgecolor="white",
+        linewidth=0.8,
+        alpha=0.88,
+        zorder=3,
+    )
+    ax.set_theta_offset(np.pi / 2)
+    ax.set_theta_direction(-1)
+    ax.set_ylim(0, 108)
+    ax.set_yticks([25, 50, 75, 100])
+    ax.set_yticklabels([])
+    ax.set_xticks(theta)
+    ax.set_xticklabels(labels, fontsize=6.3)
+    ax.tick_params(axis="x", pad=4)
+    ax.grid(color="#DDDDDD", linewidth=0.45)
+    ax.spines["polar"].set_linewidth(0.6)
+    ax.spines["polar"].set_color(fk.INK)
+    handles = [
+        Rectangle((0, 0), 1, 1, facecolor=colors[0], edgecolor="none", label="Group A"),
+        Rectangle((0, 0), 1, 1, facecolor=colors[1], edgecolor="none", label="Group B"),
+    ]
+    ax.legend(
+        handles=handles,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.07),
+        ncol=2,
+        frameon=False,
+        handlelength=1.2,
+        columnspacing=1.5,
+    )
+    fig.text(
+        0.50,
+        0.90,
+        "Radial bars across twelve groups",
+        ha="center",
+        va="center",
+        fontsize=8.8,
+        color=fk.INK,
+    )
+    fig.text(
+        0.50,
+        0.045,
+        SYNTHETIC,
+        ha="center",
+        va="center",
+        fontsize=6.3,
+        color=fk.GRAY,
+    )
+    _save(
+        fig,
+        "radial_bars",
+        120,
+        "Radial bar chart",
+        "Bar radius encodes the response; colour separates two predefined groups.",
+    )
+    plt.close(fig)
+
+
 def draw_palettes() -> None:
     fk.setup(base_size=7.0)
     fig, axs = fk.figure("double", 106, 1, 1)
@@ -1086,6 +1549,10 @@ def main() -> None:
     draw_3d_bars()
     draw_ridgeline()
     draw_network()
+    draw_treemap()
+    draw_cluster_bubbles()
+    draw_china_map()
+    draw_radial_bars()
     draw_palettes()
 
 

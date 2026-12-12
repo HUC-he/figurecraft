@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "stem": "treemap_go",
+  "canvas_mm": [
+    120.0,
+    100.0
+  ],
+  "reading_width_mm": 120,
+  "min_font_pt": 6.2,
+  "effective_min_font_pt": 6.2,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/treemap_go.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/treemap_go_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/treemap_go.svg"
+  ],
+  "metadata": {
+    "data": "synthetic",
+    "seed": 20261212,
+    "title": "GO enrichment treemap",
+    "description": "Grouped rectangles encode gene count; colour encodes enrichment significance."
+  }
+}

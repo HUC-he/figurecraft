@@ -9,7 +9,7 @@ description: >-
   Do not use for pure schematics or graphical abstracts; route those to the
   illustration/PPT workflow.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # FigureCraft（图匠）
@@ -140,5 +140,6 @@ source data.
 - [references/figure-contract.md](references/figure-contract.md) — five-point
   contract, evidence-chain template and an optional computational checklist.
 - [examples/make_advanced_gallery.py](examples/make_advanced_gallery.py) —
-  synthetic chord, Sankey, network, split-violin, ridgeline, bubble-matrix,
-  streamgraph and 3D bar examples.
+  synthetic chord, Sankey, network, split violin, ridgeline, bubble matrix,
+  streamgraph, 3D bar, GO treemap, clustered bubble heatmap, province map and
+  radial bar examples.

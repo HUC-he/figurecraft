@@ -11,3 +11,10 @@ Design concepts were informed by:
   No source code from that project is included.
 
 The plotting engine, collision audit and showcase are original code.
+
+Map geometry:
+
+- `examples/data/china_provinces.geojson` is reproduced from the DataV
+  administrative boundary service for the synthetic demonstration only. It is
+  not a jurisdictional statement. Replace it with the venue-approved boundary
+  file before publication.

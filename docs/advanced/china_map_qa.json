@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "stem": "china_map",
+  "canvas_mm": [
+    120.0,
+    104.0
+  ],
+  "reading_width_mm": 120,
+  "min_font_pt": 5.9,
+  "effective_min_font_pt": 5.9,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/china_map.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/china_map_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/china_map.svg"
+  ],
+  "metadata": {
+    "data": "synthetic",
+    "seed": 20261212,
+    "title": "China province heatmap",
+    "description": "Synthetic province-level response values; DataV administrative geometry with a South China Sea inset."
+  }
+}

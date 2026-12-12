@@ -86,10 +86,15 @@ FigureCraft treats that entire chain as part of the figure:
 | Which condition wins on several metrics? | [Bubble matrix](#bubble-matrix) | Size and colour encode two quantities per cell |
 | How does composition evolve? | [Streamgraph](#streamgraph) | Continuous trends replace a sequence of pie charts |
 | How do two categorical axes combine? | [3D bars](#3d-bar-chart) | Height makes the condition-by-metric grid explicit |
+| How are enriched GO terms organised? | [GO treemap](#go-enrichment-treemap) | Area encodes count and colour encodes significance |
+| Which rows and columns form clusters? | [Clustered bubbles](#hierarchically-clustered-bubble-heatmap) | Linkage order plus two encodings per cell |
+| Where is the response spatially concentrated? | [Province map](#china-province-heatmap) | Geographic pattern at a glance |
+| How do many radial scores compare? | [Radial bars](#radial-bar-chart) | Circular layout for compact multi-group comparison |
 
-The repository includes twelve reproducible chart types in total: scatter,
+The repository includes sixteen reproducible chart types in total: scatter,
 curve, bar, correlation heatmap, chord, Sankey, network, split violin,
-ridgeline, bubble matrix, streamgraph and 3D bar.
+ridgeline, bubble matrix, streamgraph, 3D bar, GO treemap, clustered bubble
+heatmap, province heatmap and radial bars.
 
 ## Why FigureCraft
 
@@ -117,9 +122,10 @@ instead of publishing a colliding figure.
   column. Arial, 7 pt ticks, 8 pt axis labels, 0.6 pt spines, no grid.
 - **Collision-safe labels.** `place_labels` handles ring and grid candidates,
   leader lines, reserved legends and group anchors.
-- **Advanced chart gallery.** Chord, Sankey, network, split-violin, ridgeline,
-  bubble-matrix, streamgraph and 3D bar examples show how to use the same
-  layout rules beyond bar and line charts.
+- **Advanced chart gallery.** Chord, Sankey, network, split violin, ridgeline,
+  bubble matrix, streamgraph, 3D bars, GO treemap, clustered bubble heatmap,
+  province map and radial bars demonstrate the same layout rules far beyond
+  bar and line charts.
 - **Paper palettes.** Four restrained six-colour sets are included for figures,
   slides and graphical abstracts.
 - **Honest statistics.** No bands, stars or p-values that the analysis did not
@@ -131,10 +137,14 @@ instead of publishing a colliding figure.
 
 ```bash
 git clone https://github.com/HUC-he/figurecraft.git ~/.codex/skills/figurecraft
+python3 -m pip install -r ~/.codex/skills/figurecraft/requirements.txt
 ```
 
 Codex discovers the skill automatically. Invoke it explicitly with
 `$figurecraft` or just ask for a paper figure.
+
+The base renderer needs Python 3.10+, NumPy and Matplotlib. Hierarchical
+clustering examples also use SciPy; PDF inspection uses PyMuPDF.
 
 ## Quick start
 
@@ -179,7 +189,7 @@ python3 scripts/qa_figure.py docs/showcase.pdf
 
 ## Advanced gallery
 
-All eight advanced examples use synthetic data with the fixed seed `20261212`.
+All twelve advanced examples use synthetic data with the fixed seed `20261212`.
 They demonstrate layout and encoding choices, not scientific results. Each
 figure is exported at a journal width through `figkit.save`, which checks text
 against data marks, lines and other text before writing PDF, 600 dpi PNG and
@@ -302,6 +312,65 @@ the global encoding and the labels identify the anchors a reader must follow.
 python3 scripts/qa_figure.py docs/advanced/network.pdf
 ```
 
+### GO enrichment treemap
+
+![GO enrichment treemap](docs/advanced/treemap_go.png)
+
+Use a treemap when a ranked enrichment table must remain readable without
+turning into a fifty-row bar chart. The layout groups terms by ontology branch,
+rectangle area encodes gene count, and colour encodes enrichment significance.
+Labels are placed only where the tile has enough physical space. For formal GO
+analysis, report the enrichment method, background universe and multiple-test
+correction in the caption or source data.
+
+```bash
+python3 scripts/qa_figure.py docs/advanced/treemap_go.pdf
+```
+
+### Hierarchically clustered bubble heatmap
+
+![Hierarchically clustered bubble heatmap](docs/advanced/cluster_bubbles.png)
+
+Use a clustered bubble heatmap when both the cluster order and the magnitude
+and sign of every cell matter. Rows and columns are reordered by hierarchical
+linkage, a dendrogram shows the column structure, bubble area encodes absolute
+z-score, and fill colour encodes the signed value. The source data should still
+contain the linkage method, distance metric and exact matrix.
+
+```bash
+python3 scripts/qa_figure.py docs/advanced/cluster_bubbles.pdf
+```
+
+### China province heatmap
+
+![China province heatmap](docs/advanced/china_map.png)
+
+Use a province map when the geographic pattern is itself part of the evidence.
+The demonstration shades 34 administrative regions with synthetic values and
+places the South China Sea geometry in a separate inset. Boundary geometry is
+provided in `examples/data/china_provinces.geojson` and is reproduced from the
+DataV administrative boundary service. It is a demonstration asset, not a
+jurisdictional statement; replace it with the map version required by the
+target venue before publication.
+
+```bash
+python3 scripts/qa_figure.py docs/advanced/china_map.pdf
+```
+
+### Radial bar chart
+
+![Radial bar chart](docs/advanced/radial_bars.png)
+
+Use radial bars for a compact comparison of a fixed number of groups when the
+circular arrangement itself helps the reader scan categories. Radius encodes
+the score and colour separates two predefined groups. Radial labels are omitted
+when they would sit on top of the bars; keep a conventional Cartesian version
+in the source data when exact ranking matters.
+
+```bash
+python3 scripts/qa_figure.py docs/advanced/radial_bars.pdf
+```
+
 ## Palette gallery
 
 ![FigureCraft palette gallery](docs/palettes.png)
@@ -343,9 +412,10 @@ cost analysis.
 | --- | --- |
 | Computational chemistry and physics | Budget–error curves, parity plots, correlation panels |
 | Materials and devices | Multi-condition bubble matrices, stacked trends, benchmark summaries |
-| Biology and medicine | Split violins, ridgelines, cohort-flow Sankeys |
-| Engineering and optimisation | Network diagrams, 3D response grids, streamgraphs |
-| Reviews and graphical summaries | Chord diagrams, palettes, concise multi-panel layouts |
+| Biology and medicine | Split violins, ridgelines, GO treemaps, clustered heatmaps |
+| Engineering and optimisation | Network diagrams, 3D response grids, radial bars |
+| Geoscience and regional analysis | Province heatmaps, spatial response panels |
+| Reviews and graphical summaries | Chord diagrams, Sankeys, palettes, concise multi-panel layouts |
 
 The examples are synthetic on purpose: they show the visual grammar without
 pretending to be scientific evidence. Replace the data, keep the layout rules.
@@ -363,7 +433,7 @@ Before writing any output it:
    passes.
 
 The examples in this repository all report **zero collisions** and keep every
-visible label at **5.9 pt or larger**. The advanced gallery is exported at
+visible label at **5.8 pt or larger**. The advanced gallery is exported at
 120 mm article width; the palette sheet and main showcase are exported at
 183 mm double-column width.
 
@@ -405,9 +475,11 @@ figurecraft/
 ├── agents/openai.yaml
 ├── scripts/figkit.py
 ├── scripts/qa_figure.py
+├── requirements.txt
 ├── references/figure-contract.md
 ├── examples/make_showcase.py
 ├── examples/make_advanced_gallery.py
+├── examples/data/china_provinces.geojson
 ├── docs/showcase.png
 ├── docs/palettes.png
 └── docs/advanced/
@@ -418,7 +490,11 @@ figurecraft/
     ├── sankey.png
     ├── bar3d.png
     ├── ridgeline.png
-    └── network.png
+    ├── network.png
+    ├── treemap_go.png
+    ├── cluster_bubbles.png
+    ├── china_map.png
+    └── radial_bars.png
 ```
 
 ## Credits
