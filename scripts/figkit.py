@@ -55,6 +55,16 @@ ORANGE = "#D95F02"
 GRAY = "#6E6E6E"
 LIGHT_GRAY = "#BDBDBD"
 
+# Ready-to-use paper palettes.  They are deliberately restrained and avoid
+# relying on red/green alone; pair colour with shape, line style or a direct
+# label in the actual figure.
+PALETTES = {
+    "Ocean Coral": ["#12355B", "#1F6F8B", "#4FA3A5", "#A8C686", "#E4B363", "#D96C5F"],
+    "Forest Gold": ["#183A2A", "#3F6C51", "#7A9A65", "#B7C68B", "#C89B3C", "#E7D8B1"],
+    "Plum Mint": ["#3B1F4E", "#713B6B", "#A45B7A", "#D29AA7", "#8CC9B8", "#E8E1D9"],
+    "Slate Sunrise": ["#263238", "#4A6572", "#7F9AA8", "#B7C9D3", "#E5A46B", "#F0D8A8"],
+}
+
 
 def setup(base_size: float = 7.0, font: str = "Arial") -> None:
     """Apply the house style.  Call once before creating figures."""
@@ -679,7 +689,7 @@ def save(
 
 def inspect_pdf(path, min_pt: float = 5.0) -> dict:
     """Check page size, embedded fonts and extractable text of a PDF."""
-    import fitz  # PyMuPDF
+    import pymupdf as fitz  # PyMuPDF
 
     doc = fitz.open(path)
     page = doc[0]

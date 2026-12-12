@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "stem": "chord",
+  "canvas_mm": [
+    120.0,
+    116.0
+  ],
+  "reading_width_mm": 120,
+  "min_font_pt": 6.4,
+  "effective_min_font_pt": 6.4,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/chord.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/chord_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/chord.svg"
+  ],
+  "metadata": {
+    "data": "synthetic",
+    "seed": 20261212,
+    "title": "Chord diagram",
+    "description": "Node arcs encode category totals; ribbon width encodes directed flow."
+  }
+}

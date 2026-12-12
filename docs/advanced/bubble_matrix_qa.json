@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "stem": "bubble_matrix",
+  "canvas_mm": [
+    120.0,
+    87.0
+  ],
+  "reading_width_mm": 120,
+  "min_font_pt": 6.2,
+  "effective_min_font_pt": 6.2,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/bubble_matrix.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/bubble_matrix_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/bubble_matrix.svg"
+  ],
+  "metadata": {
+    "data": "synthetic",
+    "seed": 20261212,
+    "title": "Bubble matrix",
+    "description": "Bubble size encodes effect magnitude; fill colour encodes signed direction."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "stem": "streamgraph",
+  "canvas_mm": [
+    120.0,
+    82.0
+  ],
+  "reading_width_mm": 120,
+  "min_font_pt": 6.4,
+  "effective_min_font_pt": 6.4,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/streamgraph.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/streamgraph_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/streamgraph.svg"
+  ],
+  "metadata": {
+    "data": "synthetic",
+    "seed": 20261212,
+    "title": "Streamgraph",
+    "description": "Vertical thickness encodes normalized composition at each time point."
+  }
+}

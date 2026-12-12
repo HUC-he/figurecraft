@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "stem": "ridgeline",
+  "canvas_mm": [
+    120.0,
+    92.0
+  ],
+  "reading_width_mm": 120,
+  "min_font_pt": 6.4,
+  "effective_min_font_pt": 6.4,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/ridgeline.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/ridgeline_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/ridgeline.svg"
+  ],
+  "metadata": {
+    "data": "synthetic",
+    "seed": 20261212,
+    "title": "Ridgeline plot",
+    "description": "Each ridge is a marginal distribution; vertical offsets separate groups while retaining a shared x-axis."
+  }
+}

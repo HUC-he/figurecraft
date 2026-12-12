@@ -1,4 +1,4 @@
 interface:
   display_name: "FigureCraft（图匠）"
-  short_description: "Collision-safe figures for SCI papers"
+  short_description: "Collision-safe SCI figures, palettes and advanced charts"
   default_prompt: "Use $figurecraft to build a submission-ready figure from these data."

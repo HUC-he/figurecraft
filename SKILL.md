@@ -9,7 +9,7 @@ description: >-
   Do not use for pure schematics or graphical abstracts; route those to the
   illustration/PPT workflow.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # FigureCraft（图匠）
@@ -61,6 +61,10 @@ SimSun while English and numerals stay in Arial.
 Core palette: blue `#2166AC`, red `#B2182B`, teal `#1B7837`, orange `#D95F02`,
 gray `#6E6E6E`. Always pair colour with marker shape; never encode a
 condition by colour alone.
+
+`figkit.PALETTES` also provides restrained six-colour sets for papers and
+slides: Ocean Coral, Forest Gold, Plum Mint and Slate Sunrise. Treat them as
+starting points, not as an accessibility certification.
 
 ### 4. Draw the evidence
 
@@ -135,3 +139,6 @@ source data.
 
 - [references/figure-contract.md](references/figure-contract.md) — five-point
   contract, evidence-chain template and an optional computational checklist.
+- [examples/make_advanced_gallery.py](examples/make_advanced_gallery.py) —
+  synthetic chord, Sankey, network, split-violin, ridgeline, bubble-matrix,
+  streamgraph and 3D bar examples.

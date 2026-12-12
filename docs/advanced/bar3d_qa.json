@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "stem": "bar3d",
+  "canvas_mm": [
+    120.0,
+    96.0
+  ],
+  "reading_width_mm": 120,
+  "min_font_pt": 6.4,
+  "effective_min_font_pt": 6.4,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/bar3d.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/bar3d_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/advanced/bar3d.svg"
+  ],
+  "metadata": {
+    "data": "synthetic",
+    "seed": 20261212,
+    "title": "3D bar chart",
+    "description": "Two categorical axes define cells; bar height encodes the response score."
+  }
+}

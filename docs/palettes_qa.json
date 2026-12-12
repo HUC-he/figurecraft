@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-12",
+  "stem": "palettes",
+  "canvas_mm": [
+    183.0,
+    106.0
+  ],
+  "reading_width_mm": 183,
+  "min_font_pt": 5.9,
+  "effective_min_font_pt": 5.9,
+  "collisions": [],
+  "outputs": [
+    "/Users/uunice/.codex/skills/figurecraft/docs/palettes.pdf",
+    "/Users/uunice/.codex/skills/figurecraft/docs/palettes_600dpi.png",
+    "/Users/uunice/.codex/skills/figurecraft/docs/palettes.svg"
+  ],
+  "metadata": {
+    "data": "palette preview",
+    "palettes": "Ocean Coral, Forest Gold, Plum Mint, Slate Sunrise"
+  }
+}
