@@ -30,6 +30,8 @@ If FigureCraft saves you one re-export, one reviewer comment or one late-night
 alignment fix, **please star the repository** so the next researcher can find
 it: [⭐ Star FigureCraft](https://github.com/HUC-he/figurecraft).
 
+If you have any problems, please contact with me. shiyuhe1@163.com
+
 ![FigureCraft showcase](docs/showcase.png)
 
 <table>
