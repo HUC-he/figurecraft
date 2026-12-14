@@ -1,4 +1,4 @@
-# FigureCraft（图匠）
+# FigureCraft
 
 <div align="center">
 
